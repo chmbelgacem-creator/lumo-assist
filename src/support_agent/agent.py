@@ -78,7 +78,7 @@ TOOLS = [
                     "sources": {"type": "array", "items": {"type": "string"},
                                 "description": "Sources utilisées (ex. 'livraison.pdf p.1', 'commande LUM-10234')."},
                     "needs_human": {"type": "boolean"},
-                    "human_reason": {"type": "string", "description": "Pourquoi un humain doit intervenir (vide sinon)."},
+                    "human_reason": {"type": "string", "description": "Ce que le conseiller doit faire avant d'envoyer, à l'infinitif et en une phrase (ex. 'Ouvrir une enquête auprès de Colissimo', 'Vérifier le dossier avec le service juridique'). Vide sinon."},
                 },
                 "required": ["category", "priority", "summary", "draft_reply", "sources", "needs_human"],
             },

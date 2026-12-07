@@ -115,7 +115,7 @@ with left:
     already = email.id in results
     run = st.button("🔄 Relancer l'agent" if already else "✨ Traiter avec l'agent", type="primary",
                     use_container_width=True, disabled=not email.body.strip())
-    st.caption("🟢 prêt à envoyer · 🟠 à valider par un humain · ⚪ pas encore traité")
+    st.caption("🟢 prêt à envoyer · 🟠 action humaine requise · ⚪ pas encore traité")
 
 with right:
     if run:
@@ -133,7 +133,7 @@ with right:
     if email.id in results:
         r, elapsed = results[email.id]
         icon, cat = CATEGORY_STYLE.get(r.category, ("🗂️", r.category))
-        verdict = ('<span class="badge warn">🟠 À valider par un humain</span>' if r.needs_human
+        verdict = ('<span class="badge warn">🟠 Action humaine requise</span>' if r.needs_human
                    else '<span class="badge ok">🟢 Prêt à envoyer</span>')
         st.markdown(
             f'<div class="badges"><span class="badge">{icon} {cat}</span>'
@@ -141,7 +141,7 @@ with right:
             f'{verdict}<span class="badge">⏱️ {elapsed:.1f} s · {len(r.trace) - 1} outil(s)</span></div>',
             unsafe_allow_html=True)
         if r.needs_human:
-            st.warning(f"**Pourquoi un humain ?** {r.human_reason}", icon="🙋")
+            st.warning(f"**À faire avant l'envoi :** {r.human_reason}", icon="🙋")
         st.info(f"**En bref :** {r.summary}", icon="💬")
 
         tab_reply, tab_brain = st.tabs(["✍️ Brouillon de réponse", "🧠 Raisonnement de l'agent"])

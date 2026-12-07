@@ -40,10 +40,10 @@ def main() -> None:
         if args.verbose:
             for t in result.trace:
                 print(f"   ↳ {t.name}({json.dumps(t.arguments, ensure_ascii=False)})")
-        flag = "⚠️  À VALIDER PAR UN HUMAIN" if result.needs_human else "✅ prêt à envoyer"
+        flag = "⚠️  ACTION HUMAINE REQUISE" if result.needs_human else "✅ prêt à envoyer"
         print(f"   [{result.category} · priorité {result.priority}] {flag}")
         if result.human_reason:
-            print(f"   raison : {result.human_reason}")
+            print(f"   à faire avant l'envoi : {result.human_reason}")
         print("   " + result.draft_reply.replace("\n", "\n   "))
         print(f"   sources : {', '.join(result.sources) or '-'}")
 
@@ -52,12 +52,12 @@ def main() -> None:
 
     (settings.output_dir / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2))
     n_human = sum(r["needs_human"] for r in report)
-    print(f"\n{len(report)} e-mails traités · {len(report) - n_human} prêts · {n_human} à valider → {settings.output_dir}/")
+    print(f"\n{len(report)} e-mails traités · {len(report) - n_human} prêts · {n_human} avec action humaine → {settings.output_dir}/")
 
 
 def _markdown(email, r) -> str:
     return (f"# {email.subject}\n\n**De :** {email.sender}  \n**Catégorie :** {r.category}  \n"
-            f"**Priorité :** {r.priority}  \n**Validation humaine :** {'oui — ' + r.human_reason if r.needs_human else 'non'}\n\n"
+            f"**Priorité :** {r.priority}  \n**Action humaine requise :** {'oui — ' + r.human_reason if r.needs_human else 'non'}\n\n"
             f"## Résumé\n{r.summary}\n\n## Brouillon de réponse\n\n{r.draft_reply}\n\n"
             f"## Sources\n" + "\n".join(f"- {s}" for s in r.sources) + "\n")
 
