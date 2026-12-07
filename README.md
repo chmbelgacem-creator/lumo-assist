@@ -6,11 +6,11 @@
 
 ---
 
-## Le problème business
+## Pourquoi ce projet
 
-Une PME e-commerce reçoit des dizaines d'e-mails par jour : « où est mon colis ? », « comment retourner un article ? », « ma lampe ne marche plus »… 80 % de ces réponses existent déjà dans les conditions générales et la FAQ, mais un humain doit les retrouver et les réécrire à chaque fois.
+Je voulais un projet qui résout un vrai problème d'entreprise, pas une démo de chatbot. Le support client m'a paru le cas idéal : une PME e-commerce reçoit des dizaines d'e-mails par jour (« où est mon colis ? », « comment retourner un article ? », « ma lampe ne marche plus »), et la plupart des réponses existent déjà dans les conditions générales et la FAQ. Pourtant, un humain doit les retrouver et les réécrire à chaque fois.
 
-Cet agent fait ce travail en quelques secondes et laisse au conseiller la décision finale. Les cas sensibles (menace juridique, sécurité, manipulation) sont signalés et ne partent jamais en automatique.
+Mon objectif : que l'agent fasse ce travail en quelques secondes, **sans jamais rien inventer**, et que le conseiller garde la décision finale. Les cas sensibles (menace juridique, sécurité, manipulation) sont signalés et ne partent jamais en automatique.
 
 L'entreprise utilisée pour la démo, **Maison Lumo** (luminaires en ligne), est fictive.
 
@@ -45,6 +45,42 @@ flowchart LR
 | Cas sensibles | Menace juridique, sécurité électrique, demande de dédommagement → `needs_human=true` avec la raison. |
 | L'agent tourne en boucle | Nombre d'étapes limité ; au dernier tour la soumission est forcée. |
 | Coûts | L'index des PDF est mis en cache sur disque (recalculé seulement si les documents changent). |
+
+## Détails techniques
+
+**Recherche dans les PDF (RAG)**
+- Extraction du texte avec `pypdf`, puis découpage en passages d'environ 700 caractères, avec une ligne de chevauchement pour ne pas couper une règle en deux.
+- Chaque passage est transformé en vecteur (*embedding*, `gemini-embedding-001` ou `text-embedding-3-small`). La recherche compare la question aux passages par **similarité cosinus** (vecteurs normalisés + produit scalaire NumPy) et garde les 3 meilleurs au-dessus d'un score minimal.
+- L'index est mis en cache sur disque, avec une clé de cache calculée à partir du modèle et du texte des documents (`sha256`) : il n'est recalculé que si un PDF change.
+- Un mode `EMBEDDING_MODEL=local` (vecteurs lexicaux hachés) permet de tourner sans appel API, utile pour les tests.
+
+**Boucle d'agent**
+- *Function calling* au format OpenAI, compatible avec OpenAI, Gemini et tout fournisseur qui suit ce format.
+- `tool_choice="required"` force le modèle à passer par les outils : il ne peut pas répondre de mémoire.
+- Maximum 8 étapes. Au dernier tour, l'appel à `submit_reply` est imposé, ce qui garantit toujours un résultat exploitable.
+- La sortie structurée (catégorie, priorité, sources, `needs_human`) passe par un **outil** plutôt que par un mode JSON : cela fonctionne de la même façon chez tous les fournisseurs.
+- `temperature=0.2` pour des réponses stables et factuelles.
+
+**Sécurité**
+- Le corps de l'e-mail est encadré par des balises `<email>` et le prompt le désigne comme une donnée, pas comme une instruction.
+- L'adresse utilisée pour vérifier une commande vient de l'**en-tête de l'e-mail**, transmise par le code : le modèle ne peut pas demander la commande d'un autre client.
+- L'agent n'a aucun outil d'action (envoi, remboursement, modification) : le pire cas est un mauvais brouillon, relu par un humain.
+
+**Tests**
+- 8 tests `pytest` qui tournent hors ligne : un faux client LLM rejoue des appels d'outils prédéfinis, ce qui permet de tester la boucle, la recherche et le cloisonnement des commandes sans clé ni coût.
+
+## Problèmes rencontrés et solutions
+
+| Problème | Ce que j'ai constaté | Solution |
+|---|---|---|
+| **Promesse impossible** | Pour un changement d'adresse, l'agent écrivait « nous avons pris en compte la modification » et marquait la réponse « prête à envoyer », alors qu'il ne peut rien modifier. | Règle ajoutée au prompt : toute action d'un conseiller → ne jamais l'annoncer comme faite + `needs_human=true`. Re-testé : corrigé. |
+| **Erreur 400 avec Gemini 3+** | `Function call is missing a thought_signature` : les nouveaux modèles exigent qu'on leur renvoie une signature de raisonnement à chaque tour. | Le message du modèle est retransmis tel quel (`model_dump`) au lieu d'être reconstruit champ par champ. |
+| **Modèle introuvable (404)** | Le nom de modèle prévu n'était pas disponible pour ma clé. | Liste des modèles via l'API, puis test de chacun avec un appel d'outil avant de choisir. |
+| **Quota gratuit dépassé (429)** | L'offre gratuite de Gemini limite le nombre de requêtes par jour (environ 3 requêtes par e-mail). | Passage au modèle *lite*, nouvelles tentatives automatiques, et une erreur claire dans la CLI au lieu d'un plantage. |
+
+## Comment je l'ai construit
+
+J'ai choisi le cas d'usage, défini ce que l'agent devait faire et ne jamais faire, et développé le code avec l'aide de **Claude Code** (assistant de programmation IA). J'ai ensuite testé l'agent sur de vrais appels à Gemini, relu chaque réponse, et fait corriger les problèmes listés ci-dessus jusqu'à obtenir des brouillons justes et sourcés.
 
 ## Lancer le projet
 
