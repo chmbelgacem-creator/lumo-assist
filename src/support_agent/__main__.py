@@ -29,7 +29,14 @@ def main() -> None:
 
     for email in emails:
         print(f"\n━━ {email.id} · {email.subject}")
-        result = agent.run(email)
+        try:
+            result = agent.run(email)
+        except Exception as exc:  # quota, réseau… : on le signale et on passe au suivant
+            print(f"   ❌ erreur API : {type(exc).__name__} — {str(exc)[:200]}")
+            if "429" in str(exc):
+                print("   (quota du fournisseur atteint : réessayez plus tard ou changez LLM_MODEL)")
+                break
+            continue
         if args.verbose:
             for t in result.trace:
                 print(f"   ↳ {t.name}({json.dumps(t.arguments, ensure_ascii=False)})")

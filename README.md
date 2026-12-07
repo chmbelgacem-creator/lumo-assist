@@ -55,7 +55,7 @@ pip install -r requirements.txt
 cp .env.example .env        # puis renseigner LLM_API_KEY
 ```
 
-Fonctionne avec **OpenAI** ou **Google Gemini** (offre gratuite) : tout fournisseur compatible avec l'API OpenAI convient, voir `.env.example`.
+Fonctionne avec **OpenAI** ou **Google Gemini** (offre gratuite, avec un quota de requêtes par jour ; compter environ 3 requêtes par e-mail) : tout fournisseur compatible avec l'API OpenAI convient, voir `.env.example`.
 
 **Interface de démo :**
 

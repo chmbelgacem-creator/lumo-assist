@@ -18,7 +18,7 @@ def build_agent(settings: Settings | None = None, client=None) -> SupportAgent:
         if not settings.api_key:
             raise SystemExit("Clé API manquante : copiez .env.example en .env et renseignez LLM_API_KEY.")
         from openai import OpenAI
-        client = OpenAI(api_key=settings.api_key, base_url=settings.base_url)
+        client = OpenAI(api_key=settings.api_key, base_url=settings.base_url, max_retries=5)
 
     embedder = (LocalEmbedder() if settings.embedding_model == "local"
                 else OpenAIEmbedder(client, settings.embedding_model))
