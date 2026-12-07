@@ -1,0 +1,51 @@
+{
+  "LUM-10234": {
+    "customer_email": "claire.martin@example.com",
+    "status": "Expédiée",
+    "order_date": "2026-11-18",
+    "expected_delivery": "2026-11-22",
+    "carrier": "Colissimo",
+    "tracking_number": "6A12345678901",
+    "items": [
+      "Suspension Orbe laiton (x1)"
+    ],
+    "total_eur": 129.0
+  },
+  "LUM-10311": {
+    "customer_email": "karim.benali@example.com",
+    "status": "Livrée",
+    "order_date": "2026-10-02",
+    "expected_delivery": "2026-10-06",
+    "carrier": "Colissimo",
+    "tracking_number": "6A99887766554",
+    "items": [
+      "Lampe de bureau Arc noire (x1)"
+    ],
+    "total_eur": 89.0
+  },
+  "LUM-10402": {
+    "customer_email": "julie.roux@example.com",
+    "status": "Livrée",
+    "order_date": "2026-11-25",
+    "expected_delivery": "2026-11-28",
+    "carrier": "Chronopost",
+    "tracking_number": "XY445566778FR",
+    "items": [
+      "Applique Dune blanche (x2)"
+    ],
+    "total_eur": 118.0
+  },
+  "LUM-10455": {
+    "customer_email": "thomas.leroy@example.com",
+    "status": "En préparation",
+    "order_date": "2026-12-06",
+    "expected_delivery": "2026-12-11",
+    "carrier": null,
+    "tracking_number": null,
+    "items": [
+      "Lampadaire Halo (x1)",
+      "Ampoule LED E27 (x3)"
+    ],
+    "total_eur": 214.0
+  }
+}
