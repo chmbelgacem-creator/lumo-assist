@@ -98,8 +98,14 @@ with left:
         return f"{'🟠' if r.needs_human else '🟢'} {CATEGORY_STYLE[r.category][0]} {m.subject}"
 
     by_id = {m.id: m for m in emails}
-    choice = st.radio("E-mail", [*by_id, "__custom__"], label_visibility="collapsed",
+    options = [*by_id, "__custom__"]
+    # Quand un e-mail est traité, son libellé change (⚪ -> 🟢) : Streamlit recrée alors
+    # le widget et revient au premier choix. On mémorise donc la sélection nous-mêmes.
+    previous = st.session_state.get("selected_email", options[0])
+    choice = st.radio("E-mail", options, label_visibility="collapsed",
+                      index=options.index(previous) if previous in options else 0,
                       format_func=lambda i: label(by_id[i]) if i in by_id else "✍️ Écrire mon propre e-mail de test")
+    st.session_state["selected_email"] = choice
     email = by_id.get(choice)
 
     if email is None:
