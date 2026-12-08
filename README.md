@@ -4,6 +4,10 @@
 
 🎥 **[Voir la démo vidéo (2 min)](https://www.loom.com/share/161d5245e74a4b4f9c2f772b8cc132f6)**
 
+| 🟢 Prêt à envoyer : brouillon sourcé | 🟠 Action humaine requise : raisonnement de l'agent |
+|---|---|
+| ![Brouillon de réponse à une demande de retour](docs/brouillon.png) | ![Étapes suivies par l'agent pour un colis en retard](docs/raisonnement.png) |
+
 ---
 
 ## Pourquoi ce projet
