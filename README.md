@@ -2,7 +2,7 @@
 
 > Un agent qui **lit les e-mails clients**, **cherche la réponse** dans les documents internes (PDF) et la base de commandes, puis **rédige un brouillon sourcé** prêt à être validé par un conseiller.
 
-🎥 **Démo vidéo (60 s) :** _[lien Loom à ajouter]_
+🎥 **[Voir la démo vidéo (2 min)](https://www.loom.com/share/161d5245e74a4b4f9c2f772b8cc132f6)**
 
 ---
 
