@@ -82,10 +82,6 @@ flowchart LR
 | **Modèle introuvable (404)** | Le nom de modèle prévu n'était pas disponible pour ma clé. | Liste des modèles via l'API, puis test de chacun avec un appel d'outil avant de choisir. |
 | **Quota gratuit dépassé (429)** | L'offre gratuite de Gemini limite le nombre de requêtes par jour (environ 3 requêtes par e-mail). | Passage au modèle *lite*, nouvelles tentatives automatiques, et une erreur claire dans la CLI au lieu d'un plantage. |
 
-## Comment je l'ai construit
-
-J'ai choisi le cas d'usage, défini ce que l'agent devait faire et ne jamais faire, et développé le code avec l'aide de **Claude Code** (assistant de programmation IA). J'ai ensuite testé l'agent sur de vrais appels à Gemini, relu chaque réponse, et fait corriger les problèmes listés ci-dessus jusqu'à obtenir des brouillons justes et sourcés.
-
 ## Lancer le projet
 
 ```bash
